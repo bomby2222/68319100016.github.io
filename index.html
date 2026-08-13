@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>บทเรียนออนไลน์ - การประยุกต์ AI สำหรับงานธุรกิจ</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;600;700&family=Prompt:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        /* ==================== GLOBAL STYLES ==================== */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans Thai', sans-serif; transition: all 0.3s ease; }
+        body { background: linear-gradient(135deg, #fffde7 0%, #fff9c4 50%, #fff59d 100%); min-height: 100vh; color: #333; position: relative; overflow-x: hidden; padding-bottom: 60px; }
+        h1, h2, h3, h4, .btn, .prompt-font { font-family: 'Prompt', sans-serif; }
+
+        /* ==================== ANIMATIONS ==================== */
+        .cloud { position: absolute; background: rgba(255, 255, 255, 0.9); border-radius: 50px; opacity: 0.8; animation: floatCloud linear infinite; z-index: 0; pointer-events: none; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .cloud::before, .cloud::after { content: ''; position: absolute; background: rgba(255, 255, 255, 0.9); border-radius: 50%; }
+        .cloud1 { width: 140px; height: 45px; top: 10%; left: -150px; animation-duration: 35s; }
+        .cloud1::before { width: 60px; height: 60px; top: -25px; left: 25px; } .cloud1::after { width: 45px; height: 45px; top: -15px; right: 25px; }
+        .cloud2 { width: 200px; height: 65px; top: 30%; left: -250px; animation-duration: 45s; animation-delay: 10s; }
+        .cloud2::before { width: 90px; height: 90px; top: -40px; left: 35px; } .cloud2::after { width: 70px; height: 70px; top: -30px; right: 35px; }
+        @keyframes floatCloud { 0% { transform: translateX(0); } 100% { transform: translateX(115vw); } }
+
+        /* Glassmorphism & Shimmer */
+        .glass-card { background: rgba(255, 255, 255, 0.55); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 2px solid rgba(255, 255, 255, 0.8); border-radius: 24px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08); position: relative; overflow: hidden; margin-bottom: 25px; }
+        .shimmer-card::before { content: ''; position: absolute; top: 0; left: -150%; width: 70%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent); transform: skewX(-25deg); animation: shimmerEffect 10s infinite; pointer-events: none; z-index: 1; }
+        @keyframes shimmerEffect { 0% { left: -150%; } 15% { left: 150%; } 100% { left: 150%; } }
+        .hover-lift:hover { transform: translateY(-8px); box-shadow: 0 15px 35px rgba(255, 152, 0, 0.2); }
+
+        /* ==================== LAYOUT & BUTTONS ==================== */
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; position: relative; z-index: 2; }
+        .main-header { text-align: center; padding: 30px; background: linear-gradient(135deg, #ffb74d, #ff9800); color: white; border-radius: 24px; box-shadow: 0 10px 25px rgba(255, 152, 0, 0.3); }
+        .main-header .badge { background: rgba(255,255,255,0.3); padding: 6px 18px; border-radius: 50px; font-size: 0.95rem; display: inline-block; margin-bottom: 15px; }
+        
+        .btn { padding: 12px 30px; font-size: 1.05rem; font-weight: bold; border: none; border-radius: 20px; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.1); outline: none; position: relative; z-index: 2; }
+        .btn-primary { background: linear-gradient(135deg, #4caf50, #81c784); color: white; }
+        .btn-primary:hover { transform: translateY(-3px); }
+        .btn-danger { background: linear-gradient(135deg, #f44336, #e57373); color: white; }
+        .btn-danger:hover { transform: translateY(-3px); }
+        .form-input { width: 100%; padding: 15px; border-radius: 15px; border: 2px solid #ffcc80; outline: none; font-size: 1.1rem; text-align: center; margin-bottom: 15px; }
+        .form-input:focus { border-color: #ff9800; background: #fff8e1; }
+        
+        .auth-tabs { display: flex; justify-content: center; margin-bottom: 25px; background: #fff3e0; border-radius: 20px; padding: 5px; }
+        .auth-tab { flex: 1; padding: 12px; font-weight: bold; cursor: pointer; border-radius: 15px; text-align: center; color: #795548; }
+        .auth-tab.active { background: #ff9800; color: white; box-shadow: 0 4px 10px rgba(255,152,0,0.3); }
+
+        .nav-menu { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 30px; }
+        .nav-btn { background: rgba(255, 255, 255, 0.9); border: 2px solid #ffcc80; padding: 14px 22px; border-radius: 18px; font-weight: bold; color: #5d4037; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.05); font-size: 1rem; }
+        .nav-btn:hover { background: #fff3e0; transform: translateY(-3px); }
+        .nav-btn.active { background: #ff9800; color: white; border-color: #f57c00; }
+        .nav-btn.disabled { background: #e0e0e0; color: #9e9e9e; border-color: #ccc; cursor: not-allowed; transform: none; }
+
+        /* ==================== AVATAR & CONTENT UI ==================== */
+        .avatar-grid { display: flex; justify-content: center; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; }
+        .avatar-option { font-size: 2.5rem; width: 70px; height: 70px; display: flex; align-items: center; justify-content: center; background: white; border: 3px solid #ffe082; border-radius: 50%; cursor: pointer; transition: 0.3s; }
+        .avatar-option.selected { border-color: #4caf50; background: #e8f5e9; transform: scale(1.15); }
+
+        .profile-bar { display: flex; justify-content: space-between; align-items: center; padding: 15px 30px; background: rgba(255,255,255,0.85); border-radius: 20px; border: 2px solid #ffcc80; margin-bottom: 20px; }
+        .profile-info { display: flex; align-items: center; gap: 15px; font-size: 1.2rem; font-weight: bold; color: #d84315; }
+
+        .tabs-header { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 15px; }
+        .tab-btn { padding: 12px 20px; border-radius: 15px; background: rgba(255, 255, 255, 0.8); border: 2px solid #ffe082; cursor: pointer; white-space: nowrap; font-weight: 600; color: #5d4037; }
+        .tab-btn.active { background: #2196f3; color: white; border-color: #1e88e5; }
+        
+        .tab-content { padding: 35px; background: rgba(255,255,255,0.9); border-radius: 20px; min-height: 300px; font-size: 1.1rem; line-height: 1.8; color: #444; }
+        .tab-content h3 { color: #1565c0; margin-bottom: 15px; border-bottom: 2px dashed #90caf9; padding-bottom: 10px; }
+        .tab-content h4 { color: #e65100; margin-top: 20px; margin-bottom: 10px; }
+        .tab-content ul { margin-left: 25px; margin-bottom: 15px; }
+        .tab-content li { margin-bottom: 8px; }
+
+        /* ==================== QUIZ & GAME ==================== */
+        .quiz-card { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); min-height: 350px; }
+        .timer-badge { background: #ff5722; color: white; padding: 8px 20px; border-radius: 50px; font-weight: bold; font-size: 1.1rem; }
+        .option-btn { display: block; width: 100%; padding: 18px; margin-bottom: 12px; border: 2px solid #e0e0e0; border-radius: 15px; background: #fafafa; text-align: left; cursor: pointer; font-size: 1.1rem; }
+        .option-btn:hover { border-color: #ffb74d; background: #fff8e1; transform: translateX(10px); }
+
+        .game-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; }
+        .game-item { padding: 20px; background: white; border: 3px solid #ffca28; border-radius: 15px; text-align: center; cursor: pointer; font-weight: bold; font-size: 1.1rem; }
+        .game-item.selected { border-color: #2196f3; background: #e3f2fd; transform: scale(1.05); }
+        .game-item.matched { border-color: #4caf50; background: #e8f5e9; opacity: 0.6; cursor: default; }
+
+        /* ==================== POPUP MODAL ==================== */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(5px); display: none; justify-content: center; align-items: center; z-index: 9999; }
+        .modal-box { background: white; padding: 35px; border-radius: 25px; max-width: 450px; width: 90%; text-align: center; box-shadow: 0 25px 50px rgba(0,0,0,0.3); animation: popIn 0.3s ease-out; }
+        @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .modal-icon { font-size: 4rem; margin-bottom: 15px; }
+        .modal-title { font-size: 1.6rem; font-family: 'Prompt'; font-weight: bold; color: #333; margin-bottom: 10px; }
+        .modal-desc { font-size: 1.1rem; color: #555; margin-bottom: 25px; line-height: 1.5;}
+
+        .section-view { display: none; }
+        .section-view.active { display: block; animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <!-- ก้อนเมฆ -->
+    <div class="cloud cloud1"></div>
+    <div class="cloud cloud2"></div>
+
+    <div class="container">
+        
+        <header class="main-header glass-card shimmer-card">
+            <span class="badge prompt-font">🎓 บทเรียนออนไลน์ (E-Learning)</span>
+            <h1>วิชาการประยุกต์ AI สำหรับงานธุรกิจ</h1>
+            <h2 style="font-weight: 400; margin-top: 10px;">เรื่อง: การทำงานเทคโนโลยีปัญญาประดิษฐ์ (AI)</h2>
+            <p style="margin-top: 15px; font-size: 1.1rem;">ระดับชั้น: ประกาศนียบัตรวิชาชีพชั้นสูง (ปวส.)</p>
+        </header>
+
+        <div id="profile-bar" class="profile-bar glass-card shimmer-card" style="display: none;">
+            <div class="profile-info">
+                <span id="display-avatar" style="font-size: 2.5rem; background: white; border-radius: 50%; padding: 5px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">🧑‍🎓</span>
+                <div>
+                    <div style="font-size: 0.9rem; color: #666; font-weight: normal;">โปรไฟล์ผู้เรียน</div>
+                    <span id="display-name" class="prompt-font">ชื่อ-นามสกุล</span>
+                </div>
+            </div>
+            <button class="btn btn-danger" onclick="confirmLogout()">🚪 ออกจากระบบ</button>
+        </div>
+
+        <!-- เข้าสู่ระบบ / สมัครสมาชิก -->
+        <section id="sec-login" class="section-view active">
+            <div class="glass-card hover-lift" style="max-width: 500px; margin: 30px auto; padding: 40px; text-align: center;">
+                <div style="font-size: 4rem; margin-bottom: 10px;">🔒</div>
+                
+                <div class="auth-tabs">
+                    <div id="tab-login" class="auth-tab active" onclick="switchAuth('login')">เข้าสู่ระบบ</div>
+                    <div id="tab-register" class="auth-tab" onclick="switchAuth('register')">สมัครสมาชิก</div>
+                </div>
+
+                <div id="form-login">
+                    <h2 style="color: #ff9800; margin-bottom: 20px;">เข้าสู่ระบบ</h2>
+                    <input type="text" id="login-username" class="form-input" placeholder="ชื่อผู้ใช้ (Username)">
+                    <input type="password" id="login-password" class="form-input" placeholder="รหัสผ่าน (Password)">
+                    <button class="btn btn-primary" style="width: 100%; padding: 15px; font-size: 1.2rem; margin-top: 10px;" onclick="handleLogin()">🔓 เข้าสู่ระบบ</button>
+                </div>
+
+                <div id="form-register" style="display: none;">
+                    <h2 style="color: #ff9800; margin-bottom: 20px;">สร้างบัญชีใหม่</h2>
+                    <p style="color: #666; font-size: 0.9rem; margin-bottom: 10px;">เลือกรูปโปรไฟล์</p>
+                    <div class="avatar-grid" id="avatar-selection">
+                        <div class="avatar-option selected" onclick="selectAvatar(this, '👨‍💼')">👨‍💼</div>
+                        <div class="avatar-option" onclick="selectAvatar(this, '👩‍💼')">👩‍💼</div>
+                        <div class="avatar-option" onclick="selectAvatar(this, '🤖')">🤖</div>
+                        <div class="avatar-option" onclick="selectAvatar(this, '🦊')">🦊</div>
+                    </div>
+                    <input type="text" id="reg-name" class="form-input" placeholder="ชื่อ-นามสกุลจริง (แสดงในระบบ)">
+                    <input type="text" id="reg-username" class="form-input" placeholder="ตั้งชื่อผู้ใช้ (Username สำหรับล็อกอิน)">
+                    <input type="password" id="reg-password" class="form-input" placeholder="ตั้งรหัสผ่าน (Password)">
+                    <button class="btn btn-primary" style="width: 100%; padding: 15px; font-size: 1.2rem; margin-top: 10px;" onclick="handleRegister()">📝 สมัครสมาชิก</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Navigation Menu -->
+        <nav id="main-menu" class="nav-menu" style="display: none;">
+            <button class="nav-btn active" id="btn-pretest" onclick="navTo('pretest')">📝 1. แบบทดสอบก่อนเรียน</button>
+            <button class="nav-btn disabled" id="btn-content" onclick="navTo('content')">📚 2. เนื้อหาบทเรียน</button>
+            <button class="nav-btn disabled" id="btn-game" onclick="navTo('game')">🎮 3. เกมและกิจกรรม</button>
+            <button class="nav-btn disabled" id="btn-posttest" onclick="navTo('posttest')">✍️ 4. แบบทดสอบหลังเรียน</button>
+            <button class="nav-btn disabled" id="btn-profile" onclick="navTo('profile')">🏆 5. โปรไฟล์ & ผลคะแนน</button>
+        </nav>
+
+        <!-- Sections 1-5 -->
+        <section id="sec-pretest" class="section-view">
+            <div class="glass-card shimmer-card" style="padding: 30px;">
+                <h2 style="color: #f57c00; text-align: center; margin-bottom: 10px;">📝 เมนูที่ 1: แบบทดสอบก่อนเรียน</h2>
+                <div id="pretest-box" class="quiz-card"></div>
+            </div>
+        </section>
+
+        <section id="sec-content" class="section-view">
+            <div class="glass-card" style="padding: 30px;">
+                <h2 style="color: #1976d2; margin-bottom: 20px; text-align: center;">📚 เนื้อหาบทเรียนฉบับสมบูรณ์</h2>
+                <div class="tabs-header" id="tabs-header"></div>
+                <div id="tab-content" class="tab-content shimmer-card" style="margin-top: 15px;"></div>
+            </div>
+        </section>
+
+        <section id="sec-game" class="section-view">
+            <div class="glass-card shimmer-card" style="padding: 30px;">
+                <h2 style="color: #388e3c; text-align: center; margin-bottom: 10px;">🎮 เมนูที่ 3: เกมจับคู่เครื่องมือ AI กับงานธุรกิจ</h2>
+                <p style="text-align: center; color: #666; margin-bottom: 25px;">คลิกเลือก "เครื่องมือ AI" ด้านซ้าย แล้วคลิกจับคู่กับ "ลักษณะงาน" ด้านขวาให้ถูกต้อง</p>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div id="game-left" class="game-grid" style="grid-template-columns: 1fr;"></div>
+                    <div id="game-right" class="game-grid" style="grid-template-columns: 1fr;"></div>
+                </div>
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn btn-warning" style="background: #ffb74d; color: white;" onclick="resetGame()">🔄 เล่นใหม่อีกครั้ง</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec-posttest" class="section-view">
+            <div class="glass-card shimmer-card" style="padding: 30px;">
+                <h2 style="color: #d32f2f; text-align: center; margin-bottom: 10px;">✍️ เมนูที่ 4: แบบทดสอบหลังเรียน</h2>
+                <div id="posttest-box" class="quiz-card"></div>
+            </div>
+        </section>
+
+        <section id="sec-profile" class="section-view">
+            <div class="glass-card shimmer-card" style="padding: 40px; text-align: center;">
+                <h2 style="color: #ff9800; margin-bottom: 30px; font-size: 2rem;">🏆 โปรไฟล์และสรุปผลการพัฒนา</h2>
+                <div style="background: white; border-radius: 25px; padding: 40px; display: inline-block; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 700px;">
+                    <div id="dash-avatar" style="font-size: 5rem; margin-bottom: 10px;">🧑‍🎓</div>
+                    <h3 id="dash-name" style="font-size: 1.8rem; color: #333; margin-bottom: 30px;">ชื่อ</h3>
+                    <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 30px;">
+                        <div style="background: #fff3e0; border: 2px solid #ffb74d; padding: 20px; border-radius: 20px; flex: 1; min-width: 150px;">
+                            <div style="color: #f57c00; font-weight: bold;">📝 ก่อนเรียน</div>
+                            <div id="dash-pre" class="prompt-font" style="font-size: 2.5rem; font-weight: bold; color: #e65100;">0/10</div>
+                        </div>
+                        <div style="background: #e8f5e9; border: 2px solid #81c784; padding: 20px; border-radius: 20px; flex: 1; min-width: 150px;">
+                            <div style="color: #388e3c; font-weight: bold;">✍️ หลังเรียน</div>
+                            <div id="dash-post" class="prompt-font" style="font-size: 2.5rem; font-weight: bold; color: #1b5e20;">0/10</div>
+                        </div>
+                    </div>
+                    <div style="background: #e3f2fd; border: 2px dashed #64b5f6; padding: 20px; border-radius: 20px;">
+                        <h4 style="color: #1976d2; margin-bottom: 5px; font-size: 1.2rem;">🌟 ระดับคุณภาพการพัฒนา</h4>
+                        <div id="dash-badge" class="prompt-font" style="font-size: 1.4rem; font-weight: bold; color: #0d47a1;">-</div>
+                        <p id="dash-desc" style="color: #555; margin-top: 10px;">-</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- POPUP MODAL -->
+    <div id="custom-popup" class="modal-overlay">
+        <div class="modal-box">
+            <div id="pop-icon" class="modal-icon">🔔</div>
+            <div id="pop-title" class="modal-title">หัวข้อ</div>
+            <div id="pop-desc" class="modal-desc">รายละเอียด...</div>
+            <button class="btn btn-primary" onclick="closePopup()" style="width: 100%; padding: 12px; font-size: 1.1rem;">ตกลง (OK)</button>
+        </div>
+    </div>
+
+    <script>
+        /* ================= AUTHENTICATION & STATE SYSTEM ================= */
+        let usersDB = JSON.parse(localStorage.getItem('ai_users_db')) || {};
+        let currentUser = null; 
+        let regAvatar = '👨‍💼';
+
+        /* ================= FULL CONTENT DATA (เนื้อหาจัดเต็มแบบ ปวส.) ================= */
+        const contentData = [
+            { 
+                title: "1. หลักการทำงาน AI", icon: "🧠", 
+                html: `<h3>🧠 1. หลักการทำงานเทคโนโลยีปัญญาประดิษฐ์ (AI)</h3>
+                       <p>ปัญญาประดิษฐ์ (Artificial Intelligence: AI) คือการพัฒนาระบบคอมพิวเตอร์ให้มีความสามารถในการคิด วิเคราะห์ เลียนแบบสติปัญญาของมนุษย์ โดยอาศัย <b>ข้อมูลขนาดใหญ่ (Big Data)</b> เพื่อใช้ในการตัดสินใจและแก้ปัญหา โดยมีกลไกย่อยที่สำคัญ ดังนี้:</p>
+                       <ul>
+                           <li><b>Machine Learning (ML):</b> การเรียนรู้ของเครื่องจักรที่ทำให้ AI สามารถค้นหารูปแบบ (Pattern) จากข้อมูลจำนวนมาก และพัฒนาความแม่นยำได้เองโดยไม่ต้องเขียนโค้ดคำสั่งใหม่ทั้งหมด</li>
+                           <li><b>Deep Learning (DL):</b> เทคโนโลยีขั้นสูงที่ใช้โครงข่ายประสาทเทียม (Neural Networks) เลียนแบบสมองมนุษย์ เหมาะกับการประมวลผลที่ซับซ้อน เช่น การจดจำใบหน้า หรือวิเคราะห์เสียง</li>
+                           <li><b>Natural Language Processing (NLP):</b> การประมวลผลภาษาธรรมชาติ ทำให้ AI เข้าใจภาษาของมนุษย์ ทั้งการอ่าน การเขียน และการพูด (เช่น Siri, Alexa)</li>
+                       </ul>
+                       <p><i>สรุป: AI ขับเคลื่อนด้วยสมการ "ข้อมูล (Data) + อัลกอริทึม (Algorithm) = การคาดการณ์ (Prediction)"</i></p>` 
+            },
+            { 
+                title: "2. การใช้ AI กับธุรกิจ", icon: "📊", 
+                html: `<h3>📊 2. การใช้เทคโนโลยีปัญญาประดิษฐ์กับธุรกิจและการตลาดยุคดิจิทัล</h3>
+                       <p>ในปัจจุบัน ธุรกิจต่างนำ AI มาเป็นหัวใจหลักในการบริหารจัดการ เพื่อลดต้นทุนและเพิ่มขีดความสามารถทางการแข่งขัน:</p>
+                       <ul>
+                           <li><b>Hyper-Personalization:</b> การทำการตลาดแบบเจาะจงรายบุคคล AI จะนำเสนอสินค้าหรือโปรโมชันที่ตรงใจลูกค้าแต่ละคนมากที่สุด โดยวิเคราะห์จากพฤติกรรมในอดีต</li>
+                           <li><b>Dynamic Pricing:</b> การตั้งราคาแบบยืดหยุ่น เช่น แอพพลิเคชั่นเรียกรถ (Ride-hailing) หรือจองตั๋วเครื่องบิน ที่ราคาจะปรับขึ้นลงอัตโนมัติตาม Demand และ Supply ณ เวลานั้น</li>
+                           <li><b>Programmatic Advertising:</b> การซื้อพื้นที่โฆษณาออนไลน์อัตโนมัติ โดย AI จะประมูลพื้นที่โฆษณาในเสี้ยววินาที เพื่อให้โฆษณาไปปรากฏบนหน้าจอของกลุ่มเป้าหมายที่แท้จริง</li>
+                       </ul>` 
+            },
+            { 
+                title: "3. การสร้างเนื้อหา", icon: "✍️", 
+                html: `<h3>✍️ 3. การสร้างเนื้อหา (Content Generation)</h3>
+                       <p>เทคโนโลยี <b>Generative AI</b> ได้เข้ามาปฏิวัติวงการสื่อสร้างสรรค์และการตลาดอย่างสิ้นเชิง โดยสามารถสร้างผลงานใหม่ๆ จากคำสั่ง (Prompt) ของมนุษย์:</p>
+                       <ul>
+                           <li><b>ด้านข้อความ (Text-to-Text):</b> เช่น ChatGPT, Gemini, Claude สามารถเขียนบทความ โพสต์โซเชียลมีเดีย สคริปต์วิดีโอ หรืออีเมลเสนอขายสินค้าได้อย่างสละสลวยภายในไม่กี่วินาที</li>
+                           <li><b>ด้านภาพกราฟิก (Text-to-Image):</b> เช่น Midjourney, DALL-E, Canva Magic Media สร้างภาพโฆษณาสินค้า ภาพนางแบบเสมือนจริง โดยไม่ต้องเสียค่าใช้จ่ายในการจัดสตูดิโอถ่ายทำ</li>
+                           <li><b>ด้านวิดีโอและเสียง:</b> AI สามารถสร้างเสียงพากย์ (Voiceover) ที่เป็นธรรมชาติ หรือแปลงข้อความให้เป็นวิดีโอ (เช่น Sora) ทำให้แบรนด์ผลิตสื่อได้รวดเร็วและประหยัดงบประมาณ</li>
+                       </ul>` 
+            },
+            { 
+                title: "4. การวิเคราะห์ลูกค้า", icon: "📈", 
+                html: `<h3>📈 4. การวิเคราะห์แนวโน้มและความต้องการของลูกค้า</h3>
+                       <p>การใช้ <b>Predictive Analytics (การวิเคราะห์เชิงทำนาย)</b> เป็นไม้ตายสำคัญของธุรกิจยุคดิจิทัลในการทำความเข้าใจลูกค้าล่วงหน้า:</p>
+                       <h4>การประยุกต์ใช้งาน:</h4>
+                       <ul>
+                           <li><b>Churn Prediction:</b> วิเคราะห์ว่าลูกค้าคนใดมีแนวโน้มจะยกเลิกบริการ (เช่น สมาชิกรายเดือน) เพื่อให้ฝ่ายการตลาดส่งโปรโมชันไปดึงดูดใจได้ทันท่วงที</li>
+                           <li><b>Sales Forecasting:</b> คาดการณ์ยอดขายในไตรมาสหน้า เพื่อให้ฝ่ายจัดซื้อบริหารสินค้าคงคลัง (Inventory) ได้อย่างแม่นยำ ไม่เกิดปัญหาของขาดหรือของล้นสต็อก</li>
+                           <li><b>Trend Analysis:</b> กวาดข้อมูลจากโซเชียลมีเดีย (Social Listening) เพื่อดูว่าผู้บริโภคกำลังพูดถึงอะไร หรือกำลังมีความต้องการสินค้าประเภทใด</li>
+                       </ul>` 
+            },
+            { 
+                title: "5. ระบบผู้ช่วยแนะนำ", icon: "🛍️", 
+                html: `<h3>🛍️ 5. ระบบผู้ช่วยแนะนำ (Recommendation System)</h3>
+                       <p>ระบบอัลกอริทึมที่ทำหน้าที่เปรียบเสมือนพนักงานขายที่รู้ใจ คอย "แนะนำสิ่งที่ลูกค้าอาจชอบ" ซึ่งเป็นเครื่องมือหลักในการทำ Up-Selling และ Cross-Selling ของ E-Commerce</p>
+                       <h4>เทคนิคที่ใช้หลักๆ:</h4>
+                       <ul>
+                           <li><b>Collaborative Filtering:</b> แนะนำโดยเทียบจากกลุ่มคนที่มีพฤติกรรมคล้ายกัน (เช่น "ลูกค้าที่ซื้อสินค้านี้ มักจะซื้อสินค้านี้ด้วย")</li>
+                           <li><b>Content-based Filtering:</b> แนะนำจากคุณสมบัติของสิ่งที่ลูกค้าเคยชอบ (เช่น ถ้าคุณชอบดูหนังแอคชัน ระบบจะหาหนังแอคชันเรื่องอื่นมาให้)</li>
+                       </ul>
+                       <p><i>ตัวอย่างที่เห็นได้ชัด: Shopee, Lazada, Netflix และ YouTube</i></p>` 
+            },
+            { 
+                title: "6. โปรแกรมโต้ตอบ (Chatbot)", icon: "💬", 
+                html: `<h3>💬 6. โปรแกรมโต้ตอบอัตโนมัติ (Chatbot) สำหรับการสื่อสารในงานธุรกิจ</h3>
+                       <p>Chatbot ยุคใหม่ถูกยกระดับด้วยเทคโนโลยี NLP ทำให้ไม่จำเป็นต้องตอบตามปุ่มกดแบบเดิมอีกต่อไป แต่สามารถคุยแบบธรรมชาติได้เหมือนมนุษย์:</p>
+                       <ul>
+                           <li><b>การบริการ 24 ชั่วโมง:</b> ไม่พลาดทุกการติดต่อของลูกค้า ไม่ว่าจะเป็นการตอบคำถามเกี่ยวกับสินค้า แจ้งสถานะพัสดุ หรือรับเรื่องร้องเรียนเบื้องต้น</li>
+                           <li><b>การปิดการขายอัตโนมัติ:</b> แนะนำไซส์เสื้อผ้า คำนวณราคาโปรโมชัน และส่งลิงก์ชำระเงินให้ลูกค้าได้ทันที</li>
+                           <li><b>วิเคราะห์อารมณ์ลูกค้า (Sentiment Analysis):</b> หาก AI ตรวจพบว่าลูกค้ากำลังโกรธหรือพิมพ์ด้วยคำหยาบ ระบบจะโอนสายให้พนักงาน (Human Agent) ดูแลทันที</li>
+                       </ul>` 
+            },
+            { 
+                title: "7. การเขียน Prompt", icon: "🎯", 
+                html: `<h3>🎯 7. หลักการเขียนคำสั่ง (Prompt Engineering)</h3>
+                       <p>การเขียนคำสั่งเพื่อควบคุม Generative AI เป็นทักษะที่คนทำงานยุคใหม่ต้องมี เพื่อให้ได้ผลลัพธ์ที่ตรงจุดและนำไปใช้ได้จริง โครงสร้าง Prompt ที่ดีควรประกอบด้วย 4 ส่วน (RTFC):</p>
+                       <ul>
+                           <li><b>R - Role (บทบาท):</b> กำหนดหน้าที่ให้ AI เช่น "จงสวมบทบาทเป็นนักการตลาดดิจิทัลที่มีประสบการณ์ 10 ปี"</li>
+                           <li><b>T - Task (งานที่ต้องทำ):</b> ระบุให้ชัดเจน เช่น "เขียนแคปชั่นขายครีมกันแดดสำหรับโพสต์ลง Facebook"</li>
+                           <li><b>C - Context (บริบท/ข้อมูลสนับสนุน):</b> ให้รายละเอียดเพิ่มเติม เช่น "กลุ่มเป้าหมายคือวัยรุ่นนักศึกษา จุดเด่นคือเนื้อบางเบา ไม่เหนียวเหนอะหนะ"</li>
+                           <li><b>F - Format (รูปแบบ):</b> เช่น "ความยาวไม่เกิน 150 คำ แบ่งเป็นข้อๆ พร้อมใส่ Emoji และ Hashtag ที่เกี่ยวข้อง"</li>
+                       </ul>` 
+            },
+            { 
+                title: "8. จริยธรรม AI", icon: "⚖️", 
+                html: `<h3>⚖️ 8. จริยธรรมปัญญาประดิษฐ์ (AI Ethics)</h3>
+                       <p>เทคโนโลยีที่ทรงพลังต้องมาพร้อมกับความรับผิดชอบ ธุรกิจที่ใช้ AI ต้องตระหนักถึงประเด็นทางจริยธรรมและข้อกฎหมาย ดังนี้:</p>
+                       <ul>
+                           <li><b>ความเป็นส่วนตัว (Data Privacy):</b> การนำข้อมูลลูกค้ามาเทรน AI ต้องเป็นไปตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA) ขอความยินยอมและเก็บข้อมูลอย่างปลอดภัย</li>
+                           <li><b>ความเอนเอียง (Algorithmic Bias):</b> ต้องระวังไม่ให้ AI ตัดสินใจโดยมีอคติ เช่น ระบบคัดกรองเรซูเม่ที่เลือกปฏิบัติทางเพศหรือเชื้อชาติ</li>
+                           <li><b>ลิขสิทธิ์ (Copyright):</b> การใช้ภาพหรือบทความที่สร้างจาก AI ต้องตรวจสอบเงื่อนไขลิขสิทธิ์ และไม่นำ AI ไปลอกเลียนแบบผลงานสร้างสรรค์ของผู้อื่น</li>
+                           <li><b>ความโปร่งใส (Transparency):</b> ควรแจ้งให้ลูกค้าทราบเมื่อพวกเขากำลังสนทนาหรือรับบริการจาก AI (ไม่ใช่คนจริง)</li>
+                       </ul>` 
+            },
+            { 
+                title: "9. กรณีศึกษาธุรกิจ", icon: "🏢", 
+                html: `<h3>🏢 9. กรณีศึกษาการนำเทคโนโลยีปัญญาประดิษฐ์มาใช้ในธุรกิจ</h3>
+                       <p>บริษัทระดับโลกที่ประสบความสำเร็จจากการทรานส์ฟอร์มองค์กรด้วย AI:</p>
+                       <ul>
+                           <li><b>Amazon:</b> ใช้หุ่นยนต์ Kiva ทำงานในคลังสินค้าอัตโนมัติ และใช้ Predictive Shipping เตรียมจัดส่งของไปยังคลังปลายทางตั้งแต่ลูกค้ายังไม่กดสั่งซื้อ!</li>
+                           <li><b>Starbucks:</b> ใช้แพลตฟอร์ม Deep Brew วิเคราะห์สภาพอากาศ เวลา และประวัติการซื้อ เพื่อยิงโปรโมชันเครื่องดื่มผ่านแอพฯ ให้ลูกค้าแต่ละรายแบบเฉพาะเจาะจง</li>
+                           <li><b>L'Oreal:</b> นำ AI + AR มาสร้างระบบ "Virtual Try-On" ให้ลูกค้าทดลองสีลิปสติกหรือสีผมผ่านกล้องมือถือ กระตุ้นยอดขายออนไลน์ได้อย่างมหาศาล</li>
+                           <li><b>Spotify:</b> วิเคราะห์พฤติกรรมการฟังเพลงของยูสเซอร์นับล้าน เพื่อสร้างเพลย์ลิสต์ "Discover Weekly" ที่แม่นยำจนดึงให้ผู้ใช้สมัครบริการพรีเมียมอย่างต่อเนื่อง</li>
+                       </ul>` 
+            }
+        ];
+
+        const questions = [
+            { q: "1. AI ในบริบทงานธุรกิจคืออะไร?", a: ["หุ่นยนต์ที่เดินได้", "โปรแกรมคำนวณภาษี", "ระบบที่คิดวิเคราะห์และเรียนรู้ข้อมูล", "พนักงานขับรถ"], ans: 2 },
+            { q: "2. Generative AI โดดเด่นในเรื่องใด?", a: ["สร้างภาพและข้อความใหม่", "ควบคุมเครื่องจักร", "ซ่อมคอมพิวเตอร์", "ล้างไวรัส"], ans: 0 },
+            { q: "3. ระบบ Recommendation System มีประโยชน์อย่างไร?", a: ["ปิดบัญชีสิ้นเดือน", "แนะนำสินค้าให้ตรงใจลูกค้า", "ไล่พนักงานออก", "ออกแบบโลโก้"], ans: 1 },
+            { q: "4. การเขียน Prompt ที่ดีควรมีลักษณะอย่างไร?", a: ["สั้นที่สุด", "ชัดเจน ระบุบทบาทและบริบท", "ใช้คำศัพท์ยากๆ", "ปล่อยให้ AI คิดเองทั้งหมด"], ans: 1 },
+            { q: "5. Chatbot ธุรกิจช่วยเรื่องใดมากที่สุด?", a: ["บริการลูกค้า 24 ชม.", "ผลิตสินค้า", "ขนส่งสินค้า", "คำนวณเงินเดือน"], ans: 0 },
+            { q: "6. Predictive Analytics คืออะไร?", a: ["โปรแกรมวาดรูป", "การวิเคราะห์เพื่อทำนายอนาคต", "โปรแกรมแชท", "เครื่องคิดเลข"], ans: 1 },
+            { q: "7. ข้อใดคือความเสี่ยงด้าน จริยธรรม AI?", a: ["ประหยัดไฟ", "เครื่องร้อน", "อคติของข้อมูลและละเมิด Privacy", "ความเร็วเน็ต"], ans: 2 },
+            { q: "8. Netflix ใช้ AI ทำอะไร?", a: ["สร้างหนังใหม่", "แนะนำหนังที่ผู้ใช้แต่ละคนชอบ", "จ่ายเงินนักแสดง", "ขายตั๋วหนัง"], ans: 1 },
+            { q: "9. ทำไมธุรกิจยุคดิจิทัลต้องพึ่งพา AI?", a: ["เพราะคู่แข่งใช้", "วิเคราะห์ข้อมูลมหาศาลได้อย่างรวดเร็วแม่นยำ", "เพื่อไล่พนักงาน", "เพราะราคาถูก"], ans: 1 },
+            { q: "10. Machine Learning เรียนรู้จากสิ่งใด?", a: ["มนุษย์สอนทีละคำ", "เดาสุ่ม", "อ่านหนังสือพิมพ์", "ประมวลผลจากชุดข้อมูล"], ans: 3 }
+        ];
+
+        let popupCallback = null;
+        function showPop(icon, title, desc, callback = null) {
+            document.getElementById('pop-icon').innerText = icon; document.getElementById('pop-title').innerText = title;
+            document.getElementById('pop-desc').innerText = desc; document.getElementById('custom-popup').style.display = 'flex';
+            popupCallback = callback;
+        }
+        
+        function closePopup() {
+            document.getElementById('custom-popup').style.display = 'none';
+            if (popupCallback) { let temp = popupCallback; popupCallback = null; temp(); }
+        }
+
+        window.onload = () => {
+            initTabs(); initGame();
+            const session = localStorage.getItem('ai_current_session');
+            if (session && usersDB[session]) { processLogin(session); }
+        };
+
+        function switchAuth(type) {
+            document.getElementById('form-login').style.display = type === 'login' ? 'block' : 'none';
+            document.getElementById('form-register').style.display = type === 'register' ? 'block' : 'none';
+            document.getElementById('tab-login').classList.toggle('active', type === 'login');
+            document.getElementById('tab-register').classList.toggle('active', type === 'register');
+        }
+
+        function selectAvatar(el, icon) {
+            document.querySelectorAll('.avatar-option').forEach(btn => btn.classList.remove('selected'));
+            el.classList.add('selected'); regAvatar = icon;
+        }
+
+        function handleRegister() {
+            const name = document.getElementById('reg-name').value.trim(), user = document.getElementById('reg-username').value.trim(), pass = document.getElementById('reg-password').value.trim();
+            if(!name || !user || !pass) return showPop('⚠️', 'ข้อมูลไม่ครบ', 'กรุณากรอกข้อมูลให้ครบทุกช่องครับ');
+            if(usersDB[user]) return showPop('❌', 'ไม่สามารถใช้ได้', 'Username นี้มีผู้ใช้งานแล้ว โปรดตั้งชื่ออื่น');
+            usersDB[user] = { password: pass, name: name, avatar: regAvatar, preScore: null, postScore: null };
+            localStorage.setItem('ai_users_db', JSON.stringify(usersDB));
+            showPop('🎉', 'สมัครสมาชิกสำเร็จ!', `ยินดีต้อนรับคุณ ${name}\nระบบจะทำการเข้าสู่ระบบอัตโนมัติ`, () => processLogin(user));
+        }
+
+        function handleLogin() {
+            const user = document.getElementById('login-username').value.trim(), pass = document.getElementById('login-password').value.trim();
+            if(!user || !pass) return showPop('⚠️', 'ข้อมูลไม่ครบ', 'กรุณากรอก Username และ Password');
+            if(!usersDB[user] || usersDB[user].password !== pass) return showPop('❌', 'ข้อมูลผิดพลาด', 'Username หรือ Password ไม่ถูกต้อง');
+            showPop('🔓', 'เข้าสู่ระบบสำเร็จ', `ยินดีต้อนรับกลับมาครับคุณ ${usersDB[user].name}`, () => processLogin(user));
+        }
+
+        function processLogin(username) {
+            currentUser = username; localStorage.setItem('ai_current_session', username);
+            const data = usersDB[username];
+            document.getElementById('display-name').innerText = data.name; document.getElementById('display-avatar').innerText = data.avatar;
+            document.getElementById('sec-login').classList.remove('active'); document.getElementById('profile-bar').style.display = 'flex'; document.getElementById('main-menu').style.display = 'flex';
+            if (data.preScore !== null) { unlockMenus(); navTo('profile'); } 
+            else { navTo('pretest'); }
+        }
+
+        function confirmLogout() {
+            showPop('❓', 'ออกจากระบบ', 'ยืนยันการออกจากระบบใช่หรือไม่?', () => { localStorage.removeItem('ai_current_session'); location.reload(); });
+        }
+
+        /* ================= NAVIGATION & QUIZ FLOW ================= */
+        function navTo(sec) {
+            const data = usersDB[currentUser];
+            if (sec !== 'pretest' && data.preScore === null) return showPop('🔒', 'เมนูถูกล็อก', 'ต้องทำ "แบบทดสอบก่อนเรียน" ให้เสร็จก่อนครับ');
+            
+            document.querySelectorAll('.section-view').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(`sec-${sec}`).classList.add('active'); document.getElementById(`btn-${sec}`).classList.add('active');
+
+            // แสดงหน้าเตรียมตัวสอบ หรือ แสดงผลคะแนนถ้าทำไปแล้ว
+            if(sec === 'pretest') {
+                if(data.preScore === null) showQuizIntro('pre');
+                else showQuizResult('pre', data.preScore);
+            }
+            else if(sec === 'posttest') {
+                if(data.postScore === null) showQuizIntro('post');
+                else showQuizResult('post', data.postScore);
+            }
+            else if(sec === 'profile') renderProfile();
+        }
+
+        function unlockMenus() { document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('disabled')); }
+        function initTabs() { document.getElementById('tabs-header').innerHTML = contentData.map((t, i) => `<button class="tab-btn ${i===0?'active':''}" onclick="switchTab(${i})">${t.icon} ${t.title}</button>`).join(''); switchTab(0, false); }
+        function switchTab(idx, alert = true) { document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i===idx)); document.getElementById('tab-content').innerHTML = contentData[idx].html; if(alert) showPop('📖', 'เปิดเนื้อหา', `กำลังศึกษาเรื่อง: ${contentData[idx].title}`); }
+
+        /* ================= QUIZ LOGIC (มีหน้ากดเริ่ม) ================= */
+        let qType = 'pre', qIdx = 0, score = 0, timer = 20, timerId; let activeQ = [];
+
+        function showQuizIntro(type) {
+            const box = document.getElementById(`${type}test-box`);
+            const titleStr = type === 'pre' ? 'ก่อนเรียน' : 'หลังเรียน';
+            clearInterval(timerId); // Clear old timers if any
+            
+            box.innerHTML = `
+                <div style="text-align: center; padding: 40px 20px;">
+                    <div style="font-size: 5rem; margin-bottom: 20px;">⏳</div>
+                    <h3 style="color: #333; margin-bottom: 20px; font-size: 1.8rem;">เตรียมตัวทำแบบทดสอบ${titleStr}</h3>
+                    <p style="color: #666; margin-bottom: 30px; font-size: 1.2rem; line-height: 1.6;">
+                        ข้อสอบมีทั้งหมด 10 ข้อ เป็นแบบปรนัย 4 ตัวเลือก<br>
+                        <strong style="color:#d32f2f;">จับเวลาข้อละ 20 วินาที</strong> หากหมดเวลาจะข้ามไปข้อถัดไปทันที
+                    </p>
+                    <button class="btn btn-primary" style="font-size: 1.3rem; padding: 15px 40px; border-radius: 30px; box-shadow: 0 10px 20px rgba(76,175,80,0.3);" onclick="startQuiz('${type}')">🚀 กดเพื่อเริ่มทำข้อสอบ</button>
+                </div>
+            `;
+        }
+
+        function showQuizResult(type, scoreVal) {
+            const box = document.getElementById(`${type}test-box`);
+            box.innerHTML = `
+                <div style="text-align: center; padding: 40px 20px;">
+                    <div style="font-size: 5rem; margin-bottom: 20px;">✅</div>
+                    <h3 style="color: #388e3c; margin-bottom: 15px; font-size: 1.8rem;">คุณทำแบบทดสอบนี้เสร็จสิ้นแล้ว</h3>
+                    <div style="background: #e8f5e9; border: 2px solid #81c784; padding: 20px; border-radius: 20px; display: inline-block; min-width: 200px;">
+                        <span style="font-size: 1.2rem; color: #555;">คะแนนของคุณ</span><br>
+                        <span class="prompt-font" style="font-size: 3rem; font-weight: bold; color: #1b5e20;">${scoreVal}/10</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function startQuiz(type) {
+            qType = type; qIdx = 0; score = 0;
+            activeQ = questions.map(q => {
+                let opts = [...q.a], ans = q.ans;
+                if(type === 'post') {
+                    let map = opts.map((opt, i) => ({opt, isAns: i===ans})).sort(()=>Math.random()-0.5);
+                    opts = map.map(m=>m.opt); ans = map.findIndex(m=>m.isAns);
+                }
+                return { ...q, options: opts, correct: ans };
+            });
+            showPop('📝', `เริ่มแล้ว!`, 'ตั้งใจทำข้อสอบนะครับ ขอให้โชคดี', renderQ);
+        }
+
+        function renderQ() {
+            clearInterval(timerId); timer = 20;
+            const q = activeQ[qIdx];
+            document.getElementById(`${qType}test-box`).innerHTML = `
+                <div style="display:flex; justify-content:space-between; margin-bottom:15px; font-weight:bold; font-size: 1.1rem; color: #555;">
+                    <span>ข้อที่ ${qIdx+1} / 10</span><span class="timer-badge">⏳ <span id="time-sec">20</span>s</span>
+                </div>
+                <h3 style="margin-bottom:25px; font-size: 1.4rem; color: #111;">${q.q}</h3>
+                ${q.options.map((opt, i) => `<button class="option-btn" onclick="checkAns(${i})">${opt}</button>`).join('')}
+            `;
+            timerId = setInterval(() => {
+                timer--; document.getElementById('time-sec').innerText = timer;
+                if(timer <= 0) { clearInterval(timerId); showPop('⏰', 'หมดเวลา!', 'ระบบกำลังเปลี่ยนไปข้อถัดไป', nextQ); }
+            }, 1000);
+        }
+
+        function checkAns(idx) {
+            clearInterval(timerId);
+            if(idx === activeQ[qIdx].correct) score++;
+            let isCorrect = (idx === activeQ[qIdx].correct);
+            showPop(isCorrect ? '✅' : '❌', isCorrect ? 'ถูกต้อง!' : 'ผิดครับ', 'ไปข้อถัดไปกันเลย', nextQ);
+        }
+
+        function nextQ() { qIdx++; if(qIdx < 10) renderQ(); else endQuiz(); }
+
+        function endQuiz() {
+            if(qType === 'pre') {
+                usersDB[currentUser].preScore = score; localStorage.setItem('ai_users_db', JSON.stringify(usersDB)); unlockMenus();
+                showPop('🎉', 'เสร็จสิ้น!', `คุณได้คะแนนก่อนเรียน ${score}/10\nเมนูเนื้อหาถูกปลดล็อกแล้ว`, () => navTo('content'));
+            } else {
+                usersDB[currentUser].postScore = score; localStorage.setItem('ai_users_db', JSON.stringify(usersDB));
+                showPop('🏆', 'เสร็จสิ้น!', `คุณได้คะแนนหลังเรียน ${score}/10\nไปดูโปรไฟล์สรุปผลกัน!`, () => navTo('profile'));
+            }
+        }
+
+        /* ================= GAME ================= */
+        const gameData = [ { id: 1, ai: "ChatGPT", task: "เขียนแคปชั่นโฆษณา" }, { id: 2, ai: "Midjourney", task: "สร้างรูปภาพนางแบบ 3D" }, { id: 3, ai: "Chatbot (NLP)", task: "ตอบแชทลูกค้าตลอด 24 ชม." }, { id: 4, ai: "Predictive AI", task: "ทำนายยอดขายไตรมาสหน้า" } ];
+        let selAI = null, matchCount = 0;
+        function initGame() {
+            selAI = null; matchCount = 0;
+            const left = [...gameData].sort(()=>Math.random()-0.5), right = [...gameData].sort(()=>Math.random()-0.5);
+            document.getElementById('game-left').innerHTML = left.map(i => `<div class="game-item" id="ai-${i.id}" onclick="clickAI(${i.id})">🤖 ${i.ai}</div>`).join('');
+            document.getElementById('game-right').innerHTML = right.map(i => `<div class="game-item" id="task-${i.id}" onclick="clickTask(${i.id})">💼 ${i.task}</div>`).join('');
+        }
+        function clickAI(id) {
+            if(document.getElementById(`ai-${id}`).classList.contains('matched')) return;
+            document.querySelectorAll('#game-left .game-item').forEach(e=>e.classList.remove('selected'));
+            document.getElementById(`ai-${id}`).classList.add('selected'); selAI = id;
+        }
+        function clickTask(id) {
+            if(!selAI) return showPop('💡', 'คำแนะนำ', 'กรุณาเลือกเครื่องมือ AI ทางฝั่งซ้ายก่อนครับ');
+            if(selAI === id) {
+                document.getElementById(`ai-${id}`).classList.replace('selected', 'matched'); document.getElementById(`task-${id}`).classList.add('matched');
+                selAI = null; matchCount++; showPop('✅', 'ถูกต้อง', 'จับคู่ได้ยอดเยี่ยมมาก!');
+                if(matchCount === 4) setTimeout(()=> showPop('🌟', 'สำเร็จ!', 'คุณจับคู่ครบทุกข้อแล้ว! เป็นความรู้พื้นฐานที่ดีมาก'), 1000);
+            } else showPop('❌', 'ผิดพลาด', 'ยังไม่ใช่นะครับ ลองจับคู่ใหม่ดูอีกครั้ง');
+        }
+        function resetGame() { showPop('🔄', 'เริ่มใหม่', 'ระบบได้ล้างกระดานเกมเรียบร้อยแล้ว', initGame); }
+
+        /* ================= PROFILE ================= */
+        function renderProfile() {
+            const data = usersDB[currentUser];
+            document.getElementById('dash-avatar').innerText = data.avatar; document.getElementById('dash-name').innerText = data.name;
+            const pre = data.preScore !== null ? data.preScore : 0, post = data.postScore !== null ? data.postScore : '-';
+            document.getElementById('dash-pre').innerText = pre + '/10'; document.getElementById('dash-post').innerText = post !== '-' ? post + '/10' : 'ยังไม่สอบ';
+            
+            let badge = '-', desc = 'กรุณาศึกษาเนื้อหาและทำแบบทดสอบหลังเรียนเพื่อประเมินผล';
+            if (data.postScore !== null) {
+                const diff = data.postScore - pre;
+                if(diff >= 4) { badge = "🌟 ดีเยี่ยม!"; desc = `คุณมีพัฒนาการก้าวกระโดด (+${diff} คะแนน) แสดงว่ามีความเข้าใจในการประยุกต์ใช้ AI ในธุรกิจอย่างลึกซึ้ง`; }
+                else if(diff > 0) { badge = "👍 ดี"; desc = `คุณมีพัฒนาการที่ดีขึ้น (+${diff} คะแนน) สามารถนำความรู้พื้นฐานไปปรับใช้กับงานได้จริง`; }
+                else if(diff === 0) { badge = "👌 ปานกลาง"; desc = "คะแนนทรงตัว (ไม่มีการเปลี่ยนแปลง) แนะนำให้ทบทวนเนื้อหาโดยเฉพาะส่วนของกรณีศึกษาและเครื่องมือใหม่ๆ"; }
+                else { badge = "⚠️ ต้องปรับปรุง"; desc = `คะแนนลดลง (${diff} คะแนน) อย่าเพิ่งท้อ แนะนำให้อ่านเนื้อหาบทเรียนอีกครั้งเพื่อความเข้าใจที่แม่นยำขึ้น`; }
+            }
+            document.getElementById('dash-badge').innerText = badge; document.getElementById('dash-desc').innerText = desc;
+        }
+    </script>
+</body>
+</html>
